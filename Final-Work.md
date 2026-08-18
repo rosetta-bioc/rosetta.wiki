@@ -336,10 +336,10 @@ Nothing here is a blocker for using the library — these are the honest edges.
 | Item | Why it matters | Where to start |
 |---|---|---|
 | **Test the VCF / variant-annotation path (24%)** | 195 statements with almost no coverage — it was added mid-project and never got a testing week. The single largest gap between the package and the 80% target | `rosetta/wrappers/vcf.py`, `variant_annotation.py`; see [`docs/guides/variant-annotation-scope.md`](https://github.com/rosetta-bioc/rosetta/blob/main/docs/guides/variant-annotation-scope.md) |
-| **Run the validation suite in CI** | It exists and passes locally but is excluded from the default run because it needs a full Bioconductor install; a nightly job would catch upstream Bioconductor drift | `.github/workflows/tests.yml` + `tests/validation/` |
+| **Finish Tier 1 for limma, and unify the naming** | limma is the one wrapper with no one-call entry point — a user who wants voom + `eBayes` + `topTable` has to go through `Limma()` even for the default case. clusterProfiler's shortcuts exist but are called `enrich_go()` / `enrich_kegg()` rather than `quick_*`, so the tier a function belongs to isn't readable from its name. Adding `quick_limma()` and `quick_enrich()` aliases would make the three-tier promise hold across all eight wrappers | `rosetta/__init__.py` — copy the `quick_edger()` pattern |
+| **Wire the validation suite into CI** | The nine `validate_*.py` scripts pass when run by hand, but nothing runs them automatically: pytest's default collection pattern is `test_*.py`, and the `airway` / `pasilla` data packages aren't declared in `install.R` or the Dockerfile, so they'd skip at import even if collected. CI already installs R 4.4 + Bioconductor, so this is a naming-and-dependency fix rather than an infrastructure one — best as a nightly job, since a full airway DESeq2 run is too slow for every PR | `install.R`, `pyproject.toml` (`[tool.pytest.ini_options] python_files`), `.github/workflows/` |
 | **Widen the subprocess backend** | The fallback covers the DESeq2/edgeR/limma path; Seurat and phyloseq still require `rpy2` | `rosetta/_bridge.py` |
 | **More Bioconductor packages** | The wrapper pattern generalizes — `tximport`, `fgsea`, `ComplexHeatmap`, `DEXSeq` are natural next targets | `rosetta/wrappers/` — copy any existing wrapper as a template |
-| **`.report()` enhancements** | Tracked as the project's designated good-first-issue | [Issue #1](https://github.com/rosetta-bioc/rosetta/issues/1) |
 
 ---
 
