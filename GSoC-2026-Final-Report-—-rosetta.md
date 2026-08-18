@@ -174,10 +174,8 @@ flowchart TB
     style OUT fill:#f6f5f2,stroke:#8a8880,color:#0b0b0b
 ```
 -->
-
 <!-- Static alternative if you'd rather not use Mermaid:
      ![rosetta architecture](architecture.svg)   — upload architecture.svg to the wiki repo first. -->
-
 ![rosetta architecture](https://raw.githubusercontent.com/rosetta-bioc/rosetta/89bd06d099289d815922daf71ee540ce8f21399f/assets/architecture.svg)
 
 **What each tier looks like in practice:**
