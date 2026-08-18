@@ -135,9 +135,8 @@ wants one line in a notebook *and* a statistician who needs `duplicateCorrelatio
 and a custom contrast matrix, without building two libraries?
 
 The answer was three tiers over one implementation.
-
 <!--
-mermaid
+```mermaid
 flowchart TB
     subgraph U["Your Python code"]
         T1["<b>Tier 1 — Quick</b><br/>quick_deseq2 · quick_edger<br/>quick_seurat · quick_phyloseq<br/><i>one call, notebook-ready</i>"]
@@ -172,7 +171,7 @@ flowchart TB
     style T2 fill:#fdefe7,stroke:#eb6834,color:#0b0b0b
     style T3 fill:#e4f6ef,stroke:#1baf7a,color:#0b0b0b
     style OUT fill:#f6f5f2,stroke:#8a8880,color:#0b0b0b
-
+```
 -->
 <!-- Static alternative if you'd rather not use Mermaid:
      ![rosetta architecture](architecture.svg)   — upload architecture.svg to the wiki repo first. -->
