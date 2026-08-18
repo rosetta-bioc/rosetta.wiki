@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/rosetta-bioc/"><img src="https://img.shields.io/pypi/v/rosetta-bioc" alt="PyPI"/></a>
-  <a href="https://doi.org/10.5281/zenodo.21181564"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.21181564.svg" alt="DOI"/></a>
+  <a href="https://doi.org/10.5281/zenodo.21181564"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21181564-1682D4" alt="DOI: 10.5281/zenodo.21181564"/></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT"/></a>
 </p>
 
