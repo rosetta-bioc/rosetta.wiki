@@ -262,7 +262,7 @@ LFC range:               [-4.71, 3.50]
 
 ### 3.2 Test coverage
 
-![Statement coverage by area](coverage-by-module.svg)
+![Statement coverage by area](https://raw.githubusercontent.com/rosetta-bioc/rosetta/89bd06d099289d815922daf71ee540ce8f21399f/assets/coverage-by-module.svg)
 
 <!-- If the wiki won't render the SVG, upload coverage-by-module.svg to the wiki repo
      and reference it as ![Coverage](coverage-by-module.svg), or paste the PNG. -->
