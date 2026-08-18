@@ -116,7 +116,7 @@ a paper. Phase 1 closed that gap.
 | **edgeR** | Quasi-likelihood pipeline, `glmTreat()` TREAT threshold testing, contrast matrices | [`v0.2.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.0) |
 | **limma** | limma-voom with `contrast.matrix`, `treat()`, `decideTests()`; new `rosetta/stats/` module (`treat.py`, `design.py`, `decide.py`) shared across wrappers | [`v0.2.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.0) |
 | **clusterProfiler** | ORA **and** GSEA class wrappers; `enrichGO`, `enrichKEGG`, `gseGO`, `gseKEGG`; `_run_r_enrichment()` facade so all four share one code path | [`v0.2.1`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.1) |
-| **Seurat** | Class-based wrapper with `run_standard_pipeline()` and `find_markers()`; correct `ident.1`/`ident.2` R naming; `Idents<-` setter through rpy2 | [`v0.2.2`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.2) |
+| **Seurat** | Class-based wrapper with `run_standard_pipeline()`, `run_sctransform()`, and the individual steps (`NormalizeData`, `FindVariableFeatures`, `ScaleData`, `RunPCA`, `FindNeighbors`, `FindClusters`, `RunUMAP`) each exposed with a kwarg allowlist; `find_markers()` with correct `ident.1`/`ident.2` R naming and the `Idents<-` setter through rpy2 | [`v0.2.2`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.2) |
 | **phyloseq** | Class wrapper with `estimate_richness()` and `run_ordination()` | [`v0.2.2`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.2) |
 
 Beyond the original six, two wrappers were added that were not in the proposal:
@@ -336,6 +336,7 @@ Nothing here is a blocker for using the library — these are the honest edges.
 | Item | Why it matters | Where to start |
 |---|---|---|
 | **Test the VCF / variant-annotation path (24%)** | 195 statements with almost no coverage — it was added mid-project and never got a testing week. The single largest gap between the package and the 80% target | `rosetta/wrappers/vcf.py`, `variant_annotation.py`; see [`docs/guides/variant-annotation-scope.md`](https://github.com/rosetta-bioc/rosetta/blob/main/docs/guides/variant-annotation-scope.md) |
+| **Add multi-sample integration to the Seurat wrapper** | The standard pipeline, SCTransform and `FindMarkers` all shipped, but integration (`FindIntegrationAnchors` / `IntegrateData`, or Seurat v5 `IntegrateLayers`) was in the proposal and didn't. `Seurat()` currently takes a single counts matrix, so this needs a constructor that accepts several — a structural change, not just another method. Single-cell is where a large share of this library's likely users spend their day (see §6), and batch correction is the first thing they hit with more than one run | `rosetta/wrappers/seurat.py` — `run_sctransform()` shows the kwarg-allowlist pattern to follow |
 | **Finish Tier 1 for limma, and unify the naming** | limma is the one wrapper with no one-call entry point — a user who wants voom + `eBayes` + `topTable` has to go through `Limma()` even for the default case. clusterProfiler's shortcuts exist but are called `enrich_go()` / `enrich_kegg()` rather than `quick_*`, so the tier a function belongs to isn't readable from its name. Adding `quick_limma()` and `quick_enrich()` aliases would make the three-tier promise hold across all eight wrappers | `rosetta/__init__.py` — copy the `quick_edger()` pattern |
 | **Wire the validation suite into CI** | The nine `validate_*.py` scripts pass when run by hand, but nothing runs them automatically: pytest's default collection pattern is `test_*.py`, and the `airway` / `pasilla` data packages aren't declared in `install.R` or the Dockerfile, so they'd skip at import even if collected. CI already installs R 4.4 + Bioconductor, so this is a naming-and-dependency fix rather than an infrastructure one — best as a nightly job, since a full airway DESeq2 run is too slow for every PR | `install.R`, `pyproject.toml` (`[tool.pytest.ini_options] python_files`), `.github/workflows/` |
 | **Widen the subprocess backend** | The fallback covers the DESeq2/edgeR/limma path; Seurat and phyloseq still require `rpy2` | `rosetta/_bridge.py` |
@@ -386,47 +387,55 @@ Released artifacts:
 
 ## 6. Challenges and what I learned
 
-**Wrapping is a design problem, not a translation problem.**
-My first instinct was to expose every R argument as a Python keyword. That produced
-function signatures nobody could read. The three-tier design came out of accepting
-that different users want genuinely different interfaces to the same computation — and
-that the honest way to serve the advanced user is not more keywords, but an escape
-hatch (`model.r_obj`) that admits the wrapper doesn't cover everything.
+**Design for the shape the code will need later, not the shape it needs today.**
+In Phase 1 I built each wrapper as a set of standalone functions — whatever DESeq2
+needed, written for DESeq2. It worked, and it was the wrong foundation. By Phase 2,
+when my mentor John's three-tier design landed, I had to restructure most of it: the
+same logic had to serve a one-line call, a stateful class, and a raw-R escape hatch at
+once. The warning sign had already appeared in Phase 1 and I missed it — `treat()`,
+design-matrix construction, and `decideTests()` turned out to be shared between edgeR
+and limma, and I only pulled them into a common `rosetta/stats/` module after writing
+them twice. The lesson isn't "design more up front"; it's that when I catch myself
+writing something a second time, that is the moment to stop and ask what the general
+shape is, rather than finishing the copy and moving on.
 
-**R's naming conventions don't survive the trip.**
-`rpy2` passes keyword arguments by name, and R is full of names Python cannot express:
-`ident.1`, `ident.2`, `contrast.matrix`. Worse are the replacement functions —
-`Idents(obj) <- ...` is not a call you can make from Python at all without going
-through `` `Idents<-` `` explicitly. Each of these cost real debugging time and is now
-covered by a regression test.
+**Talk to the people who will use it, not just the people who review it.**
+I built what the proposal specified, and the proposal was written around differential
+expression. But at a conference this summer a professor in the field told me plainly
+that Seurat is what her lab and most of the labs she knows actually spend their days
+in. My Seurat wrapper covers the standard pipeline, SCTransform, and `FindMarkers`,
+but multi-sample integration — the workflow those labs hit as soon as they have more
+than one run — was in the proposal and never got built, because I was allocating time
+by my plan rather than by what users reach for first. Going to workshops and asking
+bioinformaticians what they open on a Monday morning was the cheapest, highest-signal
+thing I did all summer, and I should have done it in week one instead of week nine.
 
-**"Show your work" beats "trust me."**
-The single most useful feature I built was `codegen` — printing the equivalent R script
-for whatever `rosetta` just ran. It started as a debugging aid for me and turned out to
-be the answer to the question every reviewer asked first. A wrapper library's real
-product is *confidence*, and confidence comes from being inspectable, not from being
-convenient.
+**Collaborating on a real repository is a skill of its own.**
+Before this summer I had never worked inside someone else's engineering process. I
+learned to keep design discussion in GitHub issues so the reasoning stays readable to
+whoever comes next, to open a draft PR on day one of a feature rather than day five,
+and to send a written weekly update that forces me to name a blocker before it costs
+me a week. I also learned what production CI actually involves: a test matrix across
+Python versions with cached Bioconductor packages, every GitHub Action pinned to a
+commit SHA, `zizmor` scanning the workflows, Dependabot keeping them current. None of
+that is glamorous, and all of it is what makes a project safe for strangers to
+contribute to.
 
-**Mocked tests are fast; only real R tests are true.**
-The main suite mocks the R boundary so it runs in seconds in CI. That is the right
-tradeoff, but it means a green suite proves the Python side is self-consistent, not
-that the statistics are right. Splitting out `tests/validation/` — real R, published
-datasets, ±1e-6 tolerances against direct R output — was the change that made me
-willing to tell someone to use this for a paper. Property-based testing with Hypothesis
-caught a class of bugs unit tests missed, particularly around type coercion of
-bool/float/str R vectors.
-
-**Cross-version Python is where the boring bugs live.**
-Supporting 3.9 through 3.12 meant `str | None` unions needed
-`from __future__ import annotations`, and a test patch target that worked on 3.10 broke
-on 3.12 because the import machinery changed. Both were one-line fixes that took
-disproportionately long to find, and both are now pinned down by CI running the matrix.
-
-**Working in the open changes how you work.**
-Design decisions went into GitHub issues, not into direct messages with my mentors, so
-the reasoning is still readable by the next contributor. Weekly written updates to John
-and Matias forced me to state what was blocked before it became a lost week. The habit
-I'm keeping: open the draft PR on day one of the feature, not on day five.
+**A test that only proves the code ran is not a test.**
+The main suite mocks the R boundary so it finishes in seconds, which is the right
+tradeoff for CI — but a green run only proves the Python side is self-consistent, not
+that the statistics are correct. That is why I built `tests/validation/`: real R, the
+published airway and pasilla datasets, and assertions that rosetta's log2FoldChange
+and padj match direct R within ±1e-6. Property-based testing with Hypothesis then
+caught a class of bug that example-based tests never would have — bool, float, and str
+vectors coercing wrongly on the way back from R. The bugs that taught me the most came
+from R names that Python simply cannot express: `ident.1`, `ident.2`,
+`contrast.matrix`. Worse are R's replacement functions — `Idents(obj) <- value` is not
+a call you can make from Python at all without reaching for `` `Idents<-` ``
+explicitly. Every one of those cost me real debugging time, and every one is now
+pinned down by a regression test. That is the distinction I care about now: a test
+written after watching something break is worth more than a test written to make a
+number go up.
 
 ---
 
