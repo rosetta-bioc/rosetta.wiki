@@ -402,7 +402,7 @@ shape is, rather than finishing the copy and moving on.
 **Talk to the people who will use it, not just the people who review it.**
 I built what the proposal specified, and the proposal was written around differential
 expression. But at a conference this summer a professor in the field told me plainly
-that Seurat is what her lab and most of the labs she knows actually spend their days
+that Seurat is what most of the labs he knows actually spend their days
 in. My Seurat wrapper covers the standard pipeline, SCTransform, and `FindMarkers`,
 but multi-sample integration — the workflow those labs hit as soon as they have more
 than one run — was in the proposal and never got built, because I was allocating time
