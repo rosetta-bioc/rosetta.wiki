@@ -413,7 +413,7 @@ thing I did all summer, and I should have done it in week one instead of week ni
 **Collaborating on a real repository is a skill of its own.**
 Before this summer I had never worked inside someone else's engineering process. I
 learned to keep design discussion in GitHub issues so the reasoning stays readable to
-whoever comes next, to open a draft PR on day one of a feature rather than day five,
+whoever comes next, to open a draft PR of a feature,
 and to send a written weekly update that forces me to name a blocker before it costs
 me a week. I also learned what production CI actually involves: a test matrix across
 Python versions with cached Bioconductor packages, every GitHub Action pinned to a
