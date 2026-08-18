@@ -28,7 +28,7 @@
 | **Coding period** | May 26 – August 25, 2026 |
 | **Project repository** | https://github.com/rosetta-bioc/rosetta |
 | **Package on PyPI** | [`rosetta-bioc`](https://pypi.org/project/rosetta-bioc/) |
-| **Documentation** | <!-- TODO: mkdocs site URL, e.g. https://rosetta-bioc.github.io/rosetta/ --> |
+| **Documentation** | https://github.com/rosetta-bioc/rosetta/tree/main/docs |
 | **Archived release** | [10.5281/zenodo.21181564](https://doi.org/10.5281/zenodo.21181564) |
 | **Version at start / end** | `v0.1.0.dev` → `v0.3.2` |
 | **License** | MIT |
