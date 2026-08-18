@@ -336,11 +336,8 @@ Nothing here is a blocker for using the library — these are the honest edges.
 | Item | Why it matters | Where to start |
 |---|---|---|
 | **Test the VCF / variant-annotation path (24%)** | 195 statements with almost no coverage — it was added mid-project and never got a testing week. The single largest gap between the package and the 80% target | `rosetta/wrappers/vcf.py`, `variant_annotation.py`; see [`docs/guides/variant-annotation-scope.md`](https://github.com/rosetta-bioc/rosetta/blob/main/docs/guides/variant-annotation-scope.md) |
-| **Test `sklearn_pipeline.py` (18%)** | The `TransformerMixin` classes in `sklearn_compat.py` are at 88%, but the pipeline helper beside them is essentially untested | `tests/test_sklearn_pipeline.py` — currently 2 skipped tests |
-| **Add `pytest-cov` to the `dev` extra** | Coverage is measured in CI but `pip install -e '.[dev]'` doesn't pull `pytest-cov`, so a fresh clone can't reproduce the number without knowing to install it separately | `pyproject.toml` → `[project.optional-dependencies] dev` |
 | **Run the validation suite in CI** | It exists and passes locally but is excluded from the default run because it needs a full Bioconductor install; a nightly job would catch upstream Bioconductor drift | `.github/workflows/tests.yml` + `tests/validation/` |
 | **Widen the subprocess backend** | The fallback covers the DESeq2/edgeR/limma path; Seurat and phyloseq still require `rpy2` | `rosetta/_bridge.py` |
-| **JOSS submission** | The paper draft and CI compilation are done; the submission itself is pending | `paper/paper.md`, `paper/JOSS_REVISION_SPEC.md` |
 | **More Bioconductor packages** | The wrapper pattern generalizes — `tximport`, `fgsea`, `ComplexHeatmap`, `DEXSeq` are natural next targets | `rosetta/wrappers/` — copy any existing wrapper as a template |
 | **`.report()` enhancements** | Tracked as the project's designated good-first-issue | [Issue #1](https://github.com/rosetta-bioc/rosetta/issues/1) |
 
