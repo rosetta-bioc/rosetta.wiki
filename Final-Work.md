@@ -28,7 +28,7 @@
 | **Coding period** | May 26 – August 25, 2026 |
 | **Project repository** | https://github.com/rosetta-bioc/rosetta |
 | **Package on PyPI** | [`rosetta-bioc`](https://pypi.org/project/rosetta-bioc/) |
-| **Documentation** | <!-- TODO: mkdocs site URL, e.g. https://rosetta-bioc.github.io/rosetta/ --> |
+| **Documentation** | https://github.com/rosetta-bioc/rosetta/tree/main/docs |
 | **Archived release** | [10.5281/zenodo.21181564](https://doi.org/10.5281/zenodo.21181564) |
 | **Version at start / end** | `v0.1.0.dev` → `v0.3.2` |
 | **License** | MIT |
@@ -358,31 +358,26 @@ unmerged branch.
 
 ### Every pull request, week by week
 
-<!-- TODO: fill in the PR column. Find the numbers here:
-     https://github.com/rosetta-bioc/rosetta/pulls?q=is%3Apr+author%3Ausacchung+is%3Amerged
-     Delete any row that didn't have its own PR; add rows if a week had more than one. -->
 
 | Week | Deliverable | Pull request |
 |---|---|---|
-| 1 | DESeq2 — `lfcShrink`, contrasts, `resultsNames()`, LFC thresholds | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 2 | edgeR + limma — TREAT, quasi-likelihood, `decideTests()`, `rosetta/stats/` | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 3 | clusterProfiler — ORA + GSEA, GO / KEGG / Reactome | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 4 | Seurat + phyloseq — `FindMarkers`, ordination, richness | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 5 | Tier 1 — Quick API (`quick_*`), `QuickResult` | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 1 | DESeq2 — `lfcShrink`, contrasts, `resultsNames()`, LFC thresholds | [#5](https://github.com/rosetta-bioc/rosetta/pull/5) |
+| 2 | edgeR + limma — TREAT, quasi-likelihood, `decideTests()`, `rosetta/stats/` | [#12](https://github.com/rosetta-bioc/rosetta/pull/12) |
+| 3 | clusterProfiler — ORA + GSEA, GO / KEGG / Reactome | [#14](https://github.com/rosetta-bioc/rosetta/pull/14) |
+| 4 | Seurat + phyloseq — `FindMarkers`, ordination, richness | [#20](https://github.com/rosetta-bioc/rosetta/pull/20) |
+| 5 | Tier 1 — Quick API (`quick_*`), `QuickResult` | [#21](https://github.com/rosetta-bioc/rosetta/pull/21) |
 | 6 | Tier 2 — class-based API | [#36](https://github.com/rosetta-bioc/rosetta/pull/36) |
-| 7 | Tier 3 — R escape hatch (`r_obj`, `run_r_script()`) | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 8 | subprocess / `Rscript` fallback backend | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 9 | Validation suite vs direct R (airway, pasilla) | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 10 | Property-based + integration tests, CI matrix | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 11 | Docs site, analysis guides, tutorial notebook | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
-| 12 | JOSS paper, sklearn compat, plots, final polish | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 7 | Tier 3 — R escape hatch (`r_obj`, `run_r_script()`) | [#37](https://github.com/rosetta-bioc/rosetta/pull/37) |
+| 8 | subprocess / `Rscript` fallback backend | [#40](https://github.com/rosetta-bioc/rosetta/pull/40) |
+| 9 | Validation suite vs direct R (airway, pasilla) | [#41](https://github.com/rosetta-bioc/rosetta/pull/41) |
+| 10 | Property-based + integration tests, CI matrix | [#41](https://github.com/rosetta-bioc/rosetta/pull/41) |
+| 11 | Docs site, analysis guides, tutorial notebook | [#45](https://github.com/rosetta-bioc/rosetta/pull/45) |
+| 12 | JOSS paper, sklearn compat, plots, final polish | [#46](https://github.com/rosetta-bioc/rosetta/pull/46) |
 
-Two other views of the same work:
+Other view of the same work:
 
 - **By release** — the [CHANGELOG](https://github.com/rosetta-bioc/rosetta/blob/main/CHANGELOG.md)
   maps every feature to a dated version.
-- **By commit** — <!-- TODO: paste the compare link for the coding period, e.g.
-  https://github.com/rosetta-bioc/rosetta/compare/<first-commit>...<final-commit> -->
 
 Released artifacts:
 
@@ -489,5 +484,5 @@ Chase** (Innovation Economy program), and **AWS**.
 
 <p align="center"><sub>
 GSoC 2026 · The R Project for Statistical Computing · MIT License<br/>
-Report last updated <!-- TODO: date -->
+Report last updated Aug 17, 2026
 </sub></p>
