@@ -28,7 +28,7 @@
 | **Coding period** | May 26 – August 25, 2026 |
 | **Project repository** | https://github.com/rosetta-bioc/rosetta |
 | **Package on PyPI** | [`rosetta-bioc`](https://pypi.org/project/rosetta-bioc/) |
-| **Documentation** | https://github.com/rosetta-bioc/rosetta/tree/main/docs |
+| **Documentation** | <!-- TODO: mkdocs site URL, e.g. https://rosetta-bioc.github.io/rosetta/ --> |
 | **Archived release** | [10.5281/zenodo.21181564](https://doi.org/10.5281/zenodo.21181564) |
 | **Version at start / end** | `v0.1.0.dev` → `v0.3.2` |
 | **License** | MIT |
@@ -124,7 +124,7 @@ Beyond the original six, two wrappers were added that were not in the proposal:
 (`read_vcf`, `locate_variants`, `predict_coding`, `VCF` class), both in
 [`v0.3.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.3.0).
 
-<!-- TODO: link the individual PRs for each row above, e.g. (#12, #14, #19) -->
+*(Pull requests for every row are listed week-by-week in [§5](#5-code-merged-upstream).)*
 
 ### 2.3 Phase 2 — The three-tier API (Weeks 5–8)
 
@@ -256,27 +256,66 @@ LFC range:               [-4.71, 3.50]
 
 ### 3.2 Test coverage
 
-![Statement coverage by module](coverage-by-module.svg)
+![Statement coverage by area](coverage-by-module.svg)
 
 <!-- If the wiki won't render the SVG, upload coverage-by-module.svg to the wiki repo
      and reference it as ![Coverage](coverage-by-module.svg), or paste the PNG. -->
 
-The chart above is a **mid-project snapshot (2026-06-18)** at 84% source coverage —
-the last committed `coverage.json` in the repository.
-
-<!-- TODO: re-run `pytest --cov=rosetta --cov-report=json` on the final commit and
-     regenerate this figure, then update the two numbers below. -->
-
 | Metric | At project start | At final commit |
 |---|---|---|
-| Tests passing | 33 | 75 |
-| Source statement coverage | not measured | 84% (snapshot) → <!-- TODO: final % --> |
+| Tests | 33 passing | **234 passing, 10 skipped** (244 collected) |
+| Statement coverage | not measured | **76%** (1,255 / 1,654) |
+| — of the six core wrappers | — | **92%** |
 | Wrappers | 6 | 9 |
 | Documentation pages | 0 | 20+ |
 | Releases | — | 6 (`v0.1.0` → `v0.3.2`) |
 
-The two modules below the 80% target — `phyloseq` (36%) and `limma` (69%) — are
-called out honestly in §4.
+Measured on 2026-08-18 with `pytest --cov=rosetta` inside the project's Docker image
+(R 4.x + Bioconductor 3.18).
+
+**The headline number understates the wrappers.** 76% is the whole package, and the
+package grew well past its original scope: `variant_annotation.py` and `vcf.py` (195
+statements, 24% covered) and `sklearn_pipeline.py` (95 statements, 18%) were added
+opportunistically and never had a testing week budgeted for them. The code the project
+actually set out to harden is in much better shape — every one of the six core wrappers
+clears the 80% target:
+
+<details>
+<summary>Per-module coverage (click to expand)</summary>
+
+| Module | Stmts | Miss | Cover |
+|---|---:|---:|---:|
+| `wrappers/edger.py` | 57 | 3 | 95% |
+| `wrappers/limma.py` | 65 | 3 | 95% |
+| `wrappers/phyloseq.py` | 58 | 3 | 95% |
+| `wrappers/seurat.py` | 99 | 8 | 92% |
+| `wrappers/clusterprofiler.py` | 48 | 4 | 92% |
+| `wrappers/normalize.py` | 80 | 7 | 91% |
+| `wrappers/deseq2.py` | 61 | 7 | 89% |
+| `_detect.py` · `codegen.py` · `pipelines.py` · `plots/volcano.py` | 176 | 0 | 100% |
+| `plots/ma.py` | 37 | 1 | 97% |
+| `sklearn_compat.py` | 107 | 13 | 88% |
+| `__init__.py` | 70 | 9 | 87% |
+| `_deps.py` | 14 | 2 | 86% |
+| `_bridge.py` | 120 | 18 | 85% |
+| `plots/pca.py` | 45 | 7 | 84% |
+| `quick_result.py` | 118 | 20 | 83% |
+| `results.py` | 81 | 16 | 80% |
+| `stats/decide.py` · `stats/design.py` · `utils/kwargs.py` | 59 | 18 | 69% |
+| `sklearn_pipeline.py` | 95 | 78 | 18% |
+| `wrappers/variant_annotation.py` | 131 | 98 | 25% |
+| `wrappers/vcf.py` | 64 | 50 | 22% |
+| `example.py` · `__main__.py` | 33 | 33 | 0% |
+| **TOTAL** | **1,654** | **399** | **76%** |
+
+</details>
+
+Reproduce it yourself:
+
+```bash
+docker build -t rosetta-dev .
+docker run -it -v "$(pwd)":/app rosetta-dev pytest --cov=rosetta --cov-report=term-missing
+```
 
 ### 3.3 Release history
 
@@ -298,8 +337,9 @@ Nothing here is a blocker for using the library — these are the honest edges.
 
 | Item | Why it matters | Where to start |
 |---|---|---|
-| **Raise `phyloseq` coverage (36%)** | Ordination and richness paths are the least exercised in the suite | `tests/wrappers/test_phyloseq.py`, `tests/property/test_phyloseq_invariants.py` |
-| **Raise `limma` coverage (69%)** | `duplicateCorrelation` and weighted-fit branches are undertested | `tests/wrappers/test_limma.py` |
+| **Test the VCF / variant-annotation path (24%)** | 195 statements with almost no coverage — it was added mid-project and never got a testing week. The single largest gap between the package and the 80% target | `rosetta/wrappers/vcf.py`, `variant_annotation.py`; see [`docs/guides/variant-annotation-scope.md`](https://github.com/rosetta-bioc/rosetta/blob/main/docs/guides/variant-annotation-scope.md) |
+| **Test `sklearn_pipeline.py` (18%)** | The `TransformerMixin` classes in `sklearn_compat.py` are at 88%, but the pipeline helper beside them is essentially untested | `tests/test_sklearn_pipeline.py` — currently 2 skipped tests |
+| **Add `pytest-cov` to the `dev` extra** | Coverage is measured in CI but `pip install -e '.[dev]'` doesn't pull `pytest-cov`, so a fresh clone can't reproduce the number without knowing to install it separately | `pyproject.toml` → `[project.optional-dependencies] dev` |
 | **Run the validation suite in CI** | It exists and passes locally but is excluded from the default run because it needs a full Bioconductor install; a nightly job would catch upstream Bioconductor drift | `.github/workflows/tests.yml` + `tests/validation/` |
 | **Widen the subprocess backend** | The fallback covers the DESeq2/edgeR/limma path; Seurat and phyloseq still require `rpy2` | `rosetta/_bridge.py` |
 | **JOSS submission** | The paper draft and CI compilation are done; the submission itself is pending | `paper/paper.md`, `paper/JOSS_REVISION_SPEC.md` |
@@ -316,20 +356,33 @@ branches, one focused PR per wrapper or feature, reviewed by the mentors and mer
 `main`. **Everything described in this report is merged.** No work is sitting in an
 unmerged branch.
 
-The most reliable way to see the shape of the work:
+### Every pull request, week by week
+
+<!-- TODO: fill in the PR column. Find the numbers here:
+     https://github.com/rosetta-bioc/rosetta/pulls?q=is%3Apr+author%3Ausacchung+is%3Amerged
+     Delete any row that didn't have its own PR; add rows if a week had more than one. -->
+
+| Week | Deliverable | Pull request |
+|---|---|---|
+| 1 | DESeq2 — `lfcShrink`, contrasts, `resultsNames()`, LFC thresholds | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 2 | edgeR + limma — TREAT, quasi-likelihood, `decideTests()`, `rosetta/stats/` | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 3 | clusterProfiler — ORA + GSEA, GO / KEGG / Reactome | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 4 | Seurat + phyloseq — `FindMarkers`, ordination, richness | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 5 | Tier 1 — Quick API (`quick_*`), `QuickResult` | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 6 | Tier 2 — class-based API | [#36](https://github.com/rosetta-bioc/rosetta/pull/36) |
+| 7 | Tier 3 — R escape hatch (`r_obj`, `run_r_script()`) | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 8 | subprocess / `Rscript` fallback backend | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 9 | Validation suite vs direct R (airway, pasilla) | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 10 | Property-based + integration tests, CI matrix | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 11 | Docs site, analysis guides, tutorial notebook | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+| 12 | JOSS paper, sklearn compat, plots, final polish | [#__](https://github.com/rosetta-bioc/rosetta/pull/__) |
+
+Two other views of the same work:
 
 - **By release** — the [CHANGELOG](https://github.com/rosetta-bioc/rosetta/blob/main/CHANGELOG.md)
   maps every feature to a dated version.
 - **By commit** — <!-- TODO: paste the compare link for the coding period, e.g.
   https://github.com/rosetta-bioc/rosetta/compare/<first-commit>...<final-commit> -->
-- **By pull request** — <!-- TODO: paste the filtered PR link, e.g.
-  https://github.com/rosetta-bioc/rosetta/pulls?q=is%3Apr+author%3Ausacchung+is%3Amerged -->
-
-<!-- TODO: optionally list the significant PRs individually:
-| PR | Title | Merged |
-|---|---|---|
-| #NN | DESeq2: lfcShrink + contrasts | 2026-06-03 |
--->
 
 Released artifacts:
 
@@ -438,4 +491,3 @@ Chase** (Innovation Economy program), and **AWS**.
 GSoC 2026 · The R Project for Statistical Computing · MIT License<br/>
 Report last updated <!-- TODO: date -->
 </sub></p>
-
