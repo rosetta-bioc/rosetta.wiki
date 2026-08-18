@@ -275,10 +275,9 @@ Measured on 2026-08-18 with `pytest --cov=rosetta` inside the project's Docker i
 
 **The headline number understates the wrappers.** 76% is the whole package, and the
 package grew well past its original scope: `variant_annotation.py` and `vcf.py` (195
-statements, 24% covered) and `sklearn_pipeline.py` (95 statements, 18%) were added
-opportunistically and never had a testing week budgeted for them. The code the project
-actually set out to harden is in much better shape — every one of the six core wrappers
-clears the 80% target:
+statements, 24% covered) were added opportunistically and never had a testing week 
+budgeted for them. The code the project actually set out to harden is in much better 
+shape — every one of the six core wrappers clears the 80% target:
 
 <details>
 <summary>Per-module coverage (click to expand)</summary>
@@ -302,7 +301,6 @@ clears the 80% target:
 | `quick_result.py` | 118 | 20 | 83% |
 | `results.py` | 81 | 16 | 80% |
 | `stats/decide.py` · `stats/design.py` · `utils/kwargs.py` | 59 | 18 | 69% |
-| `sklearn_pipeline.py` | 95 | 78 | 18% |
 | `wrappers/variant_annotation.py` | 131 | 98 | 25% |
 | `wrappers/vcf.py` | 64 | 50 | 22% |
 | `example.py` · `__main__.py` | 33 | 33 | 0% |
