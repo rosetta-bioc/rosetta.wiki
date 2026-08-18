@@ -378,7 +378,7 @@ unmerged branch.
 | 9 | Validation suite vs direct R (airway, pasilla) | [#41](https://github.com/rosetta-bioc/rosetta/pull/41) |
 | 10 | Property-based + integration tests, CI matrix | [#41](https://github.com/rosetta-bioc/rosetta/pull/41) |
 | 11 | Docs site, analysis guides, tutorial notebook | [#45](https://github.com/rosetta-bioc/rosetta/pull/45) |
-| 12 | Sklearn compat, plots, final polish | [#46](https://github.com/rosetta-bioc/rosetta/pull/46) |
+| 12 | Final polish | [#46](https://github.com/rosetta-bioc/rosetta/pull/46) |
 
 Another view of the same work: the
 [CHANGELOG](https://github.com/rosetta-bioc/rosetta/blob/main/CHANGELOG.md) maps every
