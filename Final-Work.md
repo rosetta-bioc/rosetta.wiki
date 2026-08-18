@@ -28,7 +28,7 @@
 | **Coding period** | May 26 – August 25, 2026 |
 | **Project repository** | https://github.com/rosetta-bioc/rosetta |
 | **Package on PyPI** | [`rosetta-bioc`](https://pypi.org/project/rosetta-bioc/) |
-| **Documentation** | https://github.com/rosetta-bioc/rosetta/tree/main/docs |
+| **Documentation** | https://rosetta-bioc.github.io/rosetta/ |
 | **Archived release** | [10.5281/zenodo.21181564](https://doi.org/10.5281/zenodo.21181564) |
 | **Version at start / end** | `v0.1.0.dev` → `v0.3.2` |
 | **License** | MIT |
@@ -87,7 +87,7 @@ gantt
 
     section Phase 2 · API + backends
     Tier 1 Quick API                      :p2a, 2026-06-23, 7d
-    Tier 2 class-based API                :p2b, after p2a, 7d
+    Tier 2 class-based API + JOSS paper   :p2b, after p2a, 7d
     Tier 3 R escape hatch                 :p2c, after p2b, 7d
     subprocess/Rscript fallback           :p2d, after p2c, 7d
     Midterm evaluation                    :milestone, m1, 2026-07-14, 0d
@@ -96,7 +96,7 @@ gantt
     Validation vs direct R                :p3a, 2026-07-21, 7d
     Property-based + integration tests    :p3b, after p3a, 7d
     Docs site, tutorial, guides           :p3c, after p3b, 7d
-    JOSS paper, polish, final report      :p3d, after p3c, 7d
+    sklearn compat, plots, final polish   :p3d, after p3c, 7d
     Final evaluation                      :milestone, m2, 2026-08-25, 0d
 ```
 
@@ -112,10 +112,10 @@ a paper. Phase 1 closed that gap.
 
 | R package | What was added | Landed in |
 |---|---|---|
-| **DESeq2** | Modular `run_deseq2()` / `get_results()` / `lfc_shrink()` split; `lfcShrink` with apeglm / ashr / normal; `contrast=[...]`; `resultsNames()`; `preview_design()`; `lfcThreshold` as proper hypothesis testing rather than post-hoc filtering | [`v0.1.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.1.0) |
-| **edgeR** | Quasi-likelihood pipeline, `glmTreat()` TREAT threshold testing, contrast matrices | [`v0.2.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.0) |
-| **limma** | limma-voom with `contrast.matrix`, `treat()`, `decideTests()`; new `rosetta/stats/` module (`treat.py`, `design.py`, `decide.py`) shared across wrappers | [`v0.2.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.0) |
-| **clusterProfiler** | ORA **and** GSEA class wrappers; `enrichGO`, `enrichKEGG`, `gseGO`, `gseKEGG`; `_run_r_enrichment()` facade so all four share one code path | [`v0.2.1`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.1) |
+| **DESeq2** | Modular `run_deseq2()` / `get_results()` / `lfc_shrink()` split; `lfcShrink` with apeglm / ashr / normal; `contrast=[...]`; `lfcThreshold` as proper hypothesis testing rather than post-hoc filtering (`preview_design()` and `resultsNames()` shipped in v0.1.0 and were dropped in the Tier 2 restructure — `resultsNames()` is now reached through the Tier 3 escape hatch) | [`v0.1.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.1.0) |
+| **edgeR** | Quasi-likelihood pipeline, `glmTreat()` TREAT threshold testing, `contrast=` passthrough to `glmQLFTest` / `glmTreat` | [`v0.2.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.0) |
+| **limma** | limma-voom with contrast-matrix construction (`apply_contrasts()` → `makeContrasts`) and `eBayes`; new `rosetta/stats/` module (`treat.py`, `design.py`, `decide.py`) — `design.py` is wired into the limma wrapper, `treat.py` and `decide.py` ship as standalone helpers not yet surfaced on the class | [`v0.2.0`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.0) |
+| **clusterProfiler** | ORA **and** GSEA class wrappers; `enrichGO`, `enrichKEGG`, `gseGO`, sharing one `_run_enrich()` facade | [`v0.2.1`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.1) |
 | **Seurat** | Class-based wrapper with `run_standard_pipeline()`, `run_sctransform()`, and the individual steps (`NormalizeData`, `FindVariableFeatures`, `ScaleData`, `RunPCA`, `FindNeighbors`, `FindClusters`, `RunUMAP`) each exposed with a kwarg allowlist; `find_markers()` with correct `ident.1`/`ident.2` R naming and the `Idents<-` setter through rpy2 | [`v0.2.2`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.2) |
 | **phyloseq** | Class wrapper with `estimate_richness()` and `run_ordination()` | [`v0.2.2`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.2.2) |
 
@@ -197,22 +197,28 @@ names = model.run_r_script("resultsNames(obj)")
 
 Two supporting pieces shipped alongside the tiers:
 
-- **`codegen`** — `rb.codegen.enable()` prints the exact R commands `rosetta` is
-  executing, and `rb.codegen.last()` returns them as a string you can paste into R.
-  This was the answer to "how do I know this black box is doing the right thing?"
-- **subprocess / `Rscript` fallback backend** — auto-detected, with Bioconductor
-  version pinning, so the library degrades gracefully in environments where `rpy2`
-  won't build ([`v0.3.2`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.3.2)).
+- **`codegen`** — `rb.codegen.enable()` traces the sequence of R calls `rosetta` is
+  making and `rb.codegen.last()` returns the trace as a string. Argument values are
+  currently elided as `...` for most calls, so the trace shows *which* R functions run
+  in *what order* rather than being paste-and-run reproducible — closing that gap is a
+  follow-up. It was still the single most useful thing I built for answering "how do I
+  know this black box is doing the right thing?"
+- **subprocess / `Rscript` fallback backend (partial)** — backend auto-detection
+  (`_detect.py`) and Bioconductor version pinning are implemented and working, and the
+  wrappers branch on `ACTIVE_BACKEND`. The R-call marshalling inside
+  `_call_r_subprocess()` is still a placeholder, so no wrapper runs end-to-end without
+  `rpy2` yet — see §4
+  ([`v0.3.2`](https://github.com/rosetta-bioc/rosetta/releases/tag/v0.3.2)).
 
 ### 2.4 Phase 3 — Trust, tooling, and documentation (Weeks 9–12)
 
 | Area | What shipped |
 |---|---|
-| **Validation suite** | `tests/validation/` — 9 scripts that run **real R** (not mocks) and compare `rosetta` output to direct R on published datasets (airway, pasilla). Acceptance: log2FoldChange and padj within ±1e-6, gene-ranking Spearman ρ > 0.999. Kept separate from the main suite because they're slow and need a full Bioconductor install. |
+| **Validation suite** | `tests/validation/` — 9 scripts that run **real R** (not mocks) and compare `rosetta` output to direct R on published datasets (airway, pasilla). Acceptance: log2FoldChange and padj within ±1e-6, gene-ranking Spearman ρ > 0.999. Deliberately named `validate_*.py` so the fast mocked suite doesn't pick them up — they take minutes, not seconds, and need the Bioconductor data packages installed. |
 | **Property-based tests** | `tests/property/` — Hypothesis-driven invariant tests for all six wrappers (e.g. *padj ≥ pvalue always*, *result row count matches input gene count*) |
 | **CI** | GitHub Actions across Python 3.9/3.12 with R 4.4 and cached Bioconductor; `zizmor` security scanning; all action SHAs pinned; Dependabot |
-| **Docs site** | mkdocs site: quickstart, per-tier API reference, six analysis guides (DESeq2, edgeR, enrichment, microbiome, single-cell, variant annotation), setup + R-package pages, Posit Cloud zero-config guide, and a runnable `tutorial.ipynb` |
-| **Ecosystem integration** | `rosetta.sklearn_compat` — `DESeq2Transformer`, `EdgeRTransformer`, `LimmaTransformer` as scikit-learn `TransformerMixin`s, so a Bioconductor method can sit inside an `sklearn.pipeline.Pipeline` |
+| **Docs site** | mkdocs site, 14 pages: quickstart, per-tier API reference, five analysis guides (DESeq2, edgeR, enrichment, single-cell, microbiome), setup + R-package pages, plus a runnable `tutorial.ipynb` and a Posit Cloud zero-config note |
+| **Ecosystem integration** | `rosetta.sklearn_compat` — `DESeq2Transformer`, `EdgeRTransformer`, `LimmaTransformer` implementing the scikit-learn transformer protocol (`fit` / `transform` / `get_params` / `get_feature_names_out`, duck-typed so scikit-learn stays an optional dependency), letting a Bioconductor method sit inside an `sklearn.pipeline.Pipeline` |
 | **Plotting** | `RosettaDataFrame.volcano()`, `.ma_plot()`, and `plots.pca()` with automatic column detection for DESeq2/edgeR/limma output |
 | **Reproducibility** | Docker image with the full Bioconductor stack; `install.R` one-shot R-side setup; Zenodo archival DOI |
 | **Publication** | JOSS paper draft (`paper/paper.md` + `paper.bib`) with architecture figure and a worked three-tier example; CI workflow that compiles the paper on every push |
@@ -233,16 +239,16 @@ Rscript install.R
 
 | R package | Tier 1 | Tier 2 | Coverage of the analysis |
 |---|---|---|---|
-| DESeq2 | `quick_deseq2()` | `DESeq2()` | Full: design formulas, contrasts, shrinkage, LFC thresholds, size factors, Cook's distance, independent filtering |
+| DESeq2 | `quick_deseq2()` | `DESeq2()` | Design formulas, contrasts, `lfcShrink` (apeglm / ashr / normal), LFC thresholds; DESeq2's own size-factor, Cook's-distance and independent-filtering behaviour runs untouched and its options pass through as kwargs |
 | edgeR | `quick_edger()` | `EdgeR()` | Quasi-likelihood, `glmTreat`, contrast matrices |
-| limma | — | `Limma()` | limma-voom, `treat()`, `decideTests()`, `duplicateCorrelation` via kwargs |
-| clusterProfiler | — | `ClusterProfiler()` | ORA + GSEA over GO / KEGG / Reactome |
-| Seurat | `quick_seurat()` | `Seurat()` | Standard pipeline, `FindMarkers` |
+| limma | *(no `quick_limma()` — see §4)* | `Limma()` | limma-voom, contrast matrices via `apply_contrasts()`, `eBayes`, `topTable` |
+| clusterProfiler | `enrich_go()`, `enrich_kegg()` | `ClusterProfiler()` | ORA over GO and KEGG, GSEA over GO |
+| Seurat | `quick_seurat()` | `Seurat()` | Standard pipeline, SCTransform, per-step control, `FindMarkers` |
 | phyloseq | `quick_phyloseq()` | `Phyloseq()` | Richness estimation, ordination |
-| VariantAnnotation | — | `VCF()` | VCF parsing, `locate_variants`, `predict_coding` |
-| Normalization | `vst()`, `rlog()`, `tmm_normalize()` | — | — |
+| VariantAnnotation | `quick_locate_variants()`, `quick_predict_coding()` | `VCF()` | VCF parsing, `locate_variants`, `predict_coding` |
+| Normalization | `vst()`, `rlog()`, `tmm_normalize()` | — | Stateless transforms — no Tier 2 class needed |
 
-Every function returns a `RosettaDataFrame` (a pandas subclass) with `.report()`:
+The differential-expression and enrichment calls return a `RosettaDataFrame` (a pandas subclass) with `.report()`; the Seurat and phyloseq Quick-API calls return a `QuickResult` honouring the same `.report()` contract:
 
 ```
 DESeq2 Results Summary
@@ -267,7 +273,7 @@ LFC range:               [-4.71, 3.50]
 | Statement coverage | not measured | **76%** (1,255 / 1,654) |
 | — of the six core wrappers | — | **92%** |
 | Wrappers | 6 | 9 |
-| Documentation pages | 0 | 20+ |
+| Documentation pages | 0 | 14 |
 | Releases | — | 6 (`v0.1.0` → `v0.3.2`) |
 
 Measured on 2026-08-18 with `pytest --cov=rosetta` inside the project's Docker image
@@ -275,9 +281,10 @@ Measured on 2026-08-18 with `pytest --cov=rosetta` inside the project's Docker i
 
 **The headline number understates the wrappers.** 76% is the whole package, and the
 package grew well past its original scope: `variant_annotation.py` and `vcf.py` (195
-statements, 24% covered) were added opportunistically and never had a testing week 
-budgeted for them. The code the project actually set out to harden is in much better 
-shape — every one of the six core wrappers clears the 80% target:
+statements, 24% covered) and `sklearn_pipeline.py` (95 statements, 18%) were added
+opportunistically and never had a testing week budgeted for them. The code the project
+actually set out to harden is in much better shape — every one of the six core wrappers
+clears the 80% target:
 
 <details>
 <summary>Per-module coverage (click to expand)</summary>
@@ -301,6 +308,7 @@ shape — every one of the six core wrappers clears the 80% target:
 | `quick_result.py` | 118 | 20 | 83% |
 | `results.py` | 81 | 16 | 80% |
 | `stats/decide.py` · `stats/design.py` · `utils/kwargs.py` | 59 | 18 | 69% |
+| `sklearn_pipeline.py` | 95 | 78 | 18% |
 | `wrappers/variant_annotation.py` | 131 | 98 | 25% |
 | `wrappers/vcf.py` | 64 | 50 | 22% |
 | `example.py` · `__main__.py` | 33 | 33 | 0% |
@@ -335,11 +343,15 @@ Nothing here is a blocker for using the library — these are the honest edges.
 
 | Item | Why it matters | Where to start |
 |---|---|---|
-| **Test the VCF / variant-annotation path (24%)** | 195 statements with almost no coverage — it was added mid-project and never got a testing week. The single largest gap between the package and the 80% target | `rosetta/wrappers/vcf.py`, `variant_annotation.py`; see [`docs/guides/variant-annotation-scope.md`](https://github.com/rosetta-bioc/rosetta/blob/main/docs/guides/variant-annotation-scope.md) |
-| **Add multi-sample integration to the Seurat wrapper** | The standard pipeline, SCTransform and `FindMarkers` all shipped, but integration (`FindIntegrationAnchors` / `IntegrateData`, or Seurat v5 `IntegrateLayers`) was in the proposal and didn't. `Seurat()` currently takes a single counts matrix, so this needs a constructor that accepts several — a structural change, not just another method. Single-cell is where a large share of this library's likely users spend their day (see §6), and batch correction is the first thing they hit with more than one run | `rosetta/wrappers/seurat.py` — `run_sctransform()` shows the kwarg-allowlist pattern to follow |
+| **Make the VCF / variant-annotation tests actually exercise the code (24%)** | `tests/test_variant_annotation.py` has 15 tests, but the 9 that run unconditionally only cover argument validation and error paths; the 6 that touch real VCF parsing are `skipif`-guarded on VariantAnnotation being installed in R, and neither `install.R` nor the Dockerfile installs it. Getting real coverage here means fixing the R setup first, not writing more tests. At 195 statements this is the single largest gap between the package and the 80% target | `install.R`, then `tests/test_variant_annotation.py` |
+| **Measure coverage in CI** | `pytest-cov` is in the `dev` extra, but `.github/workflows/tests.yml` runs `pytest --junitxml=results.xml` with no `--cov` flag, so the 76% figure is only ever produced on a developer's machine and nothing catches a regression in it | `.github/workflows/tests.yml` |
+| **Add multi-sample integration to the Seurat wrapper** | The standard pipeline, SCTransform and `FindMarkers` all shipped, but integration (`FindIntegrationAnchors` / `IntegrateData`, or Seurat v5 `IntegrateLayers`) was in the proposal and didn't. `Seurat()` currently takes a single counts matrix, so this needs a constructor that accepts several — a structural change, not just another method. Single-cell is where a large share of this library's likely users spend their day (see §6), and batch correction is the first thing they hit with more than one run. This gap is specific to Seurat — the bulk wrappers handle batch through the design formula (`~ batch + condition`), which already works | `rosetta/wrappers/seurat.py` — `run_sctransform()` shows the kwarg-allowlist pattern to follow |
 | **Finish Tier 1 for limma, and unify the naming** | limma is the one wrapper with no one-call entry point — a user who wants voom + `eBayes` + `topTable` has to go through `Limma()` even for the default case. clusterProfiler's shortcuts exist but are called `enrich_go()` / `enrich_kegg()` rather than `quick_*`, so the tier a function belongs to isn't readable from its name. Adding `quick_limma()` and `quick_enrich()` aliases would make the three-tier promise hold across all eight wrappers | `rosetta/__init__.py` — copy the `quick_edger()` pattern |
 | **Wire the validation suite into CI** | The nine `validate_*.py` scripts pass when run by hand, but nothing runs them automatically: pytest's default collection pattern is `test_*.py`, and the `airway` / `pasilla` data packages aren't declared in `install.R` or the Dockerfile, so they'd skip at import even if collected. CI already installs R 4.4 + Bioconductor, so this is a naming-and-dependency fix rather than an infrastructure one — best as a nightly job, since a full airway DESeq2 run is too slow for every PR | `install.R`, `pyproject.toml` (`[tool.pytest.ini_options] python_files`), `.github/workflows/` |
-| **Widen the subprocess backend** | The fallback covers the DESeq2/edgeR/limma path; Seurat and phyloseq still require `rpy2` | `rosetta/_bridge.py` |
+| **Finish the subprocess backend** | Backend detection (`_detect.py`) and Bioconductor version pinning work, but `_call_r_subprocess()` still writes a fixed `{status: success}` payload and returns an empty DataFrame instead of marshalling the real call — and `ensure_installed()` raises in the wrapper constructors before that path is ever reached, since `is_installed()` returns `False` off the rpy2 backend. No wrapper runs without `rpy2` today | `rosetta/_bridge.py` (`_call_r_subprocess`), `rosetta/_deps.py` |
+| **Repair or remove `rosetta/pipelines.py`** | Its convenience wrappers import names that the Tier 2 restructure removed — `get_results` / `lfc_shrink` from `wrappers.deseq2`, `edger` from `wrappers.edger`, `limma_voom` from `wrappers.limma`, `enrich_go` / `enrich_kegg` / `enrich_pathway` from `wrappers.clusterprofiler` — none of which exist as module-level functions any more, so every call path raises `ImportError`. The unit tests patch those imports, which is why the module still reports 100% coverage. It predates the Tier 2 restructure and nothing in the public API depends on it, so removing it from `__init__.py` is as valid a fix as repairing it | `rosetta/pipelines.py`, `tests/test_pipelines.py` |
+| **Make `codegen` output paste-runnable** | The trace currently elides argument values (`results(dds, ...)`, `glmTreat(fit, ...)`), so it shows the call sequence but not the parameters actually sent to R — which is most of the value for a user checking the wrapper's work | `rosetta/codegen.py` and the `codegen.record(...)` call sites in each wrapper |
+| **Wrap `gseKEGG` and Reactome** | GSEA currently covers GO only (`gse_go`); `gseKEGG` is unwrapped, and although `install.R` installs ReactomePA nothing in the package calls it | `rosetta/wrappers/clusterprofiler.py` — `_run_enrich()` is the facade to extend |
 | **More Bioconductor packages** | The wrapper pattern generalizes — `tximport`, `fgsea`, `ComplexHeatmap`, `DEXSeq` are natural next targets | `rosetta/wrappers/` — copy any existing wrapper as a template |
 
 ---
@@ -354,12 +366,11 @@ unmerged branch.
 
 ### Every pull request, week by week
 
-
 | Week | Deliverable | Pull request |
 |---|---|---|
 | 1 | DESeq2 — `lfcShrink`, contrasts, `resultsNames()`, LFC thresholds | [#5](https://github.com/rosetta-bioc/rosetta/pull/5) |
 | 2 | edgeR + limma — TREAT, quasi-likelihood, `decideTests()`, `rosetta/stats/` | [#12](https://github.com/rosetta-bioc/rosetta/pull/12) |
-| 3 | clusterProfiler — ORA + GSEA, GO / KEGG / Reactome | [#14](https://github.com/rosetta-bioc/rosetta/pull/14) |
+| 3 | clusterProfiler — ORA + GSEA, GO / KEGG | [#14](https://github.com/rosetta-bioc/rosetta/pull/14) |
 | 4 | Seurat + phyloseq — `FindMarkers`, ordination, richness | [#20](https://github.com/rosetta-bioc/rosetta/pull/20) |
 | 5 | Tier 1 — Quick API (`quick_*`), `QuickResult` | [#21](https://github.com/rosetta-bioc/rosetta/pull/21) |
 | 6 | Tier 2 — class-based API, JOSS paper | [#36](https://github.com/rosetta-bioc/rosetta/pull/36) |
@@ -370,10 +381,9 @@ unmerged branch.
 | 11 | Docs site, analysis guides, tutorial notebook | [#45](https://github.com/rosetta-bioc/rosetta/pull/45) |
 | 12 | Sklearn compat, plots, final polish | [#46](https://github.com/rosetta-bioc/rosetta/pull/46) |
 
-Other view of the same work:
-
-- **By release** — the [CHANGELOG](https://github.com/rosetta-bioc/rosetta/blob/main/CHANGELOG.md)
-  maps every feature to a dated version.
+Another view of the same work: the
+[CHANGELOG](https://github.com/rosetta-bioc/rosetta/blob/main/CHANGELOG.md) maps every
+feature to a dated version.
 
 Released artifacts:
 
@@ -488,5 +498,5 @@ Chase** (Innovation Economy program), and **AWS**.
 
 <p align="center"><sub>
 GSoC 2026 · The R Project for Statistical Computing · MIT License<br/>
-Report last updated Aug 17, 2026
+Report last updated 18 August 2026
 </sub></p>
