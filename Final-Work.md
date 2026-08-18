@@ -361,13 +361,13 @@ unmerged branch.
 | 3 | clusterProfiler — ORA + GSEA, GO / KEGG / Reactome | [#14](https://github.com/rosetta-bioc/rosetta/pull/14) |
 | 4 | Seurat + phyloseq — `FindMarkers`, ordination, richness | [#20](https://github.com/rosetta-bioc/rosetta/pull/20) |
 | 5 | Tier 1 — Quick API (`quick_*`), `QuickResult` | [#21](https://github.com/rosetta-bioc/rosetta/pull/21) |
-| 6 | Tier 2 — class-based API | [#36](https://github.com/rosetta-bioc/rosetta/pull/36) |
+| 6 | Tier 2 — class-based API, JOSS paper | [#36](https://github.com/rosetta-bioc/rosetta/pull/36) |
 | 7 | Tier 3 — R escape hatch (`r_obj`, `run_r_script()`) | [#37](https://github.com/rosetta-bioc/rosetta/pull/37) |
 | 8 | subprocess / `Rscript` fallback backend | [#40](https://github.com/rosetta-bioc/rosetta/pull/40) |
 | 9 | Validation suite vs direct R (airway, pasilla) | [#41](https://github.com/rosetta-bioc/rosetta/pull/41) |
 | 10 | Property-based + integration tests, CI matrix | [#41](https://github.com/rosetta-bioc/rosetta/pull/41) |
 | 11 | Docs site, analysis guides, tutorial notebook | [#45](https://github.com/rosetta-bioc/rosetta/pull/45) |
-| 12 | JOSS paper, sklearn compat, plots, final polish | [#46](https://github.com/rosetta-bioc/rosetta/pull/46) |
+| 12 | Sklearn compat, plots, final polish | [#46](https://github.com/rosetta-bioc/rosetta/pull/46) |
 
 Other view of the same work:
 
