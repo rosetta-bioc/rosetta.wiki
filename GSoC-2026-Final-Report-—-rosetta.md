@@ -101,10 +101,10 @@ gantt
     Final evaluation                      :milestone, m2, 2026-08-25, 0d
 ```
 -->
- [GitHub wiki renders the Mermaid block above natively. If you prefer a static
+ <!--[GitHub wiki renders the Mermaid block above natively. If you prefer a static
      image (or the wiki theme mangles it), delete the block and use this instead:
      ![12-week timeline](timeline.svg)   — upload timeline.svg to the wiki repo first.]-->
-(https://raw.githubusercontent.com/rosetta-bioc/rosetta/89bd06d099289d815922daf71ee540ce8f21399f/assets/timeline.svg)
+![12-week timeline](https://raw.githubusercontent.com/rosetta-bioc/rosetta/89bd06d099289d815922daf71ee540ce8f21399f/assets/timeline.svg)
 
 
 ### 2.2 Phase 1 — Deepening the wrappers (Weeks 1–4)
