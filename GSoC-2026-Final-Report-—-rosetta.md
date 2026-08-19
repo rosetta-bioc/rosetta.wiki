@@ -396,20 +396,7 @@ that is glamorous, and all of it is what makes a project safe for strangers to
 contribute to.
 
 **A test that only proves the code ran is not a test.**
-The main suite mocks the R boundary so it finishes in seconds, which is the right
-tradeoff for CI — but a green run only proves the Python side is self-consistent, not
-that the statistics are correct. That is why I built `tests/validation/`: real R, the
-published airway and pasilla datasets, and assertions that rosetta's log2FoldChange
-and padj match direct R within ±1e-6. Property-based testing with Hypothesis then
-caught a class of bug that example-based tests never would have — bool, float, and str
-vectors coercing wrongly on the way back from R. The bugs that taught me the most came
-from R names that Python simply cannot express: `ident.1`, `ident.2`,
-`contrast.matrix`. Worse are R's replacement functions — `Idents(obj) <- value` is not
-a call you can make from Python at all without reaching for `` `Idents<-` ``
-explicitly. Every one of those cost me real debugging time, and every one is now
-pinned down by a regression test. That is the distinction I care about now: a test
-written after watching something break is worth more than a test written to make a
-number go up.
+The main suite mocks the R boundary so it finishes in seconds, which is the right tradeoff for CI — but a green run only proves the Python side is self-consistent, not that the statistics are correct. That is why I built tests/validation/: real R, the published airway and pasilla datasets, and assertions that rosetta's log2FoldChange and padj match direct R within ±1e-6. Property-based testing with Hypothesis might caught a class of bug that example-based tests never would have — bool, float, and str vectors coercing wrongly on the way back from R. The concepts that taught me the most came from R names that Python simply cannot express: ident.1, ident.2, contrast.matrix. Worse are R's replacement functions — Idents(obj) <- value is not a call you can make from Python at all without reaching for `Idents<-` explicitly. Every one of those is now pinned down by a regression test. That is the distinction I care about now: a test written after watching something break is worth more than a test written to make a number go up.
 
 ---
 
