@@ -136,48 +136,6 @@ and a custom contrast matrix, without building two libraries?
 
 The answer was three tiers over one implementation.
 
-
-<!--
-Mermaid source for the diagram above. To use it instead of the SVG,
-wrap this block in a fenced code block tagged "mermaid".
-
-flowchart TB
-    subgraph U["Your Python code"]
-        T1["<b>Tier 1 — Quick</b><br/>quick_deseq2 · quick_edger<br/>quick_seurat · quick_phyloseq<br/><i>one call, notebook-ready</i>"]
-        T2["<b>Tier 2 — Class-based</b><br/>DESeq2() · Seurat() · Phyloseq()<br/>Limma() · EdgeR() · ClusterProfiler()<br/><i>stateful, chainable, every R kwarg</i>"]
-        T3["<b>Tier 3 — Escape hatch</b><br/>model.r_obj<br/>model.run_r_script()<br/><i>raw rpy2, nothing hidden</i>"]
-    end
-
-    T1 --> BR
-    T2 --> BR
-    T3 --> BR
-
-    subgraph CORE["rosetta core"]
-        BR["_bridge.py<br/><sub>one lazy R session · pandas &#8596; data.frame</sub>"]
-        DEP["_deps.py / _detect.py<br/><sub>Bioconductor detection</sub>"]
-        ERR["_errors.py<br/><sub>R errors &#8594; Python exceptions</sub>"]
-        CG["codegen.py<br/><sub>emits the equivalent R script</sub>"]
-    end
-
-    BR --> DEP
-    BR --> ERR
-    BR --> CG
-
-    BR --> R
-
-    subgraph R["R / Bioconductor"]
-        RP["DESeq2 · edgeR · limma<br/>clusterProfiler · Seurat · phyloseq<br/>VariantAnnotation"]
-    end
-
-    R --> OUT["<b>RosettaDataFrame</b><br/><sub>pandas subclass · .report() · .volcano() · .ma_plot()</sub>"]
-
-    style T1 fill:#e8f1fc,stroke:#2a78d6,color:#0b0b0b
-    style T2 fill:#fdefe7,stroke:#eb6834,color:#0b0b0b
-    style T3 fill:#e4f6ef,stroke:#1baf7a,color:#0b0b0b
-    style OUT fill:#f6f5f2,stroke:#8a8880,color:#0b0b0b
--->
-
-
 <!-- Static alternative if you'd rather not use Mermaid:
      ![rosetta architecture](architecture.svg)   — upload architecture.svg to the wiki repo first. -->
 ![rosetta architecture](https://raw.githubusercontent.com/rosetta-bioc/rosetta/89bd06d099289d815922daf71ee540ce8f21399f/assets/architecture.svg)
