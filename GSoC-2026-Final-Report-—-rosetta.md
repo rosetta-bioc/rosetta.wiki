@@ -136,10 +136,11 @@ and a custom contrast matrix, without building two libraries?
 
 The answer was three tiers over one implementation.
 
-<details>
-<summary>Mermaid source for this diagram</summary>
 
-```mermaid
+<!--
+Mermaid source for the diagram above. To use it instead of the SVG,
+wrap this block in a fenced code block tagged "mermaid".
+
 flowchart TB
     subgraph U["Your Python code"]
         T1["<b>Tier 1 — Quick</b><br/>quick_deseq2 · quick_edger<br/>quick_seurat · quick_phyloseq<br/><i>one call, notebook-ready</i>"]
@@ -174,9 +175,8 @@ flowchart TB
     style T2 fill:#fdefe7,stroke:#eb6834,color:#0b0b0b
     style T3 fill:#e4f6ef,stroke:#1baf7a,color:#0b0b0b
     style OUT fill:#f6f5f2,stroke:#8a8880,color:#0b0b0b
-```
+-->
 
-</details>
 
 <!-- Static alternative if you'd rather not use Mermaid:
      ![rosetta architecture](architecture.svg)   — upload architecture.svg to the wiki repo first. -->
